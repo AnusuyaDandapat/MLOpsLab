@@ -1,0 +1,60 @@
+pipeline {
+    agent { label 'MLAgent' }
+
+    environment {
+        IMAGE_NAME = 'wine-api'
+        IMAGE_TAG = "${env.BUILD_NUMBER}"
+        CONTAINER = 'wine-container'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                git branch: 'main',
+                    url: 'https://github.com/AnusuyaDandapat/MLOpsLab.git'
+            }
+        }
+
+        stage('Build Image') {
+            steps {
+                dir('mlops-docker') {
+                    bat "docker build -t %IMAGE_NAME%:%IMAGE_TAG% ."
+                }
+            }
+        }
+
+        stage('Run Container') {
+            steps {
+                bat "docker rm -f %CONTAINER% || exit 0"
+                bat "docker run -d -p 8000:8000 --name %CONTAINER% %IMAGE_NAME%:%IMAGE_TAG%"
+                sleep time: 15, unit: 'SECONDS'
+            }
+        }
+
+        stage('Test API') {
+            steps {
+                dir('mlops-docker') {
+                    bat "pip install requests"
+                    bat "python test_api.py"
+                }
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                echo "Image %IMAGE_NAME%:%IMAGE_TAG% passed tests and is running."
+            }
+        }
+    }
+
+    post {
+        failure {
+            bat "docker logs %CONTAINER% || exit 0"
+            bat "docker rm -f %CONTAINER% || exit 0"
+        }
+
+        always {
+            echo 'Pipeline finished.'
+        }
+    }
+}

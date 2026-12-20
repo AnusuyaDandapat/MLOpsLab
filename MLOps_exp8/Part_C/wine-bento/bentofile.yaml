@@ -1,0 +1,13 @@
+service: "wine_service:WineClassifier"
+labels:
+  owner: student
+  stage: lab
+include:
+  - "*.py"
+  - "model.pkl"
+python:
+  packages:
+    - scikit-learn==1.10.0
+    - joblib==1.6.0
+docker:
+  python_version: "3.12"
