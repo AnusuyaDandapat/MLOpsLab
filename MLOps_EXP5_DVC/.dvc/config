@@ -1,0 +1,4 @@
+[core]
+    remote = localremote
+['remote "localremote"']
+    url = /content/drive/MyDrive/dvc_remote_storage
